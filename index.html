@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Kayla's Very Important Mission</title>
+<style>
+  :root { --red:#d62828; --dark:#9d0208; --gold:#ffd166; --cream:#fff6e5; --pink:#ff8fab; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif; background:linear-gradient(160deg,#ffe5ec,#ffc2d1 60%,#ffb3c6); color:#4a1020; }
+  .screen { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; overflow:hidden; }
+  .screen.active { display:flex; animation:pop .4s ease; }
+  @keyframes pop { from{opacity:0; transform:scale(.92)} to{opacity:1; transform:none} }
+  h1 { font-size:clamp(26px,7vw,44px); margin:.2em 0; }
+  h2 { font-size:clamp(22px,6vw,34px); margin:.2em 0; }
+  p { font-size:clamp(16px,4.2vw,20px); max-width:480px; line-height:1.4; margin:.5em 0; }
+  .big-emoji { font-size:clamp(64px,20vw,110px); margin:0; animation:bob 2s ease-in-out infinite; }
+  @keyframes bob { 50%{transform:translateY(-10px) rotate(4deg)} }
+  button.btn { font:inherit; font-weight:700; font-size:18px; border:none; border-radius:999px; padding:14px 28px; margin:8px; background:var(--red); color:#fff; box-shadow:0 5px 0 var(--dark); cursor:pointer; transition:transform .1s; }
+  button.btn:active { transform:translateY(4px); box-shadow:0 1px 0 var(--dark); }
+  button.btn.alt { background:#fff; color:var(--red); box-shadow:0 5px 0 #e0a0b0; }
+  #progress { position:fixed; top:10px; left:0; right:0; display:flex; justify-content:center; gap:8px; z-index:5; pointer-events:none; }
+  #progress i { width:12px; height:12px; border-radius:50%; background:#fff; opacity:.6; }
+  #progress i.on { background:var(--red); opacity:1; }
+  .opts { display:flex; flex-direction:column; width:min(100%,420px); }
+  .opts button { margin:6px 0; }
+  .reply { min-height:2.8em; font-weight:700; color:var(--dark); }
+  /* hearts game */
+  #heartArea { position:relative; width:100%; max-width:520px; height:52vh; border-radius:20px; background:rgba(255,255,255,.45); overflow:hidden; touch-action:manipulation; }
+  .floater { position:absolute; bottom:-60px; font-size:46px; user-select:none; cursor:pointer; animation:rise linear forwards; }
+  @keyframes rise { to { transform:translateY(-70vh) rotate(20deg); } }
+  /* slider */
+  input[type=range] { width:min(90%,420px); height:40px; accent-color:var(--red); }
+  #loveNum { font-size:clamp(36px,10vw,60px); font-weight:800; color:var(--red); }
+  /* yes/no */
+  #yesBtn { transition:all .25s; z-index:10; }
+  #noBtn { z-index:20; transition:left .18s, top .18s; }
+  /* red packet */
+  .packet { position:relative; width:min(72vw,300px); height:min(104vw,430px); background:linear-gradient(#e63946,#b5121b); border-radius:18px; box-shadow:0 20px 40px rgba(120,0,10,.45); cursor:pointer; overflow:hidden; animation:wiggle 1.6s ease-in-out infinite; }
+  .packet.open { animation:none; }
+  .packet .flap { position:absolute; top:0; left:0; right:0; height:42%; background:linear-gradient(#f05a65,#c8202b); clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%); transform-origin:top; transition:transform .7s ease; z-index:3; }
+  .packet.open .flap { transform:rotateX(180deg); }
+  .packet .seal { position:absolute; top:34%; left:50%; width:22%; aspect-ratio:1; margin-left:-11%; border-radius:50%; background:var(--gold); color:var(--dark); display:flex; align-items:center; justify-content:center; font-size:clamp(20px,6vw,32px); font-weight:800; z-index:4; transition:opacity .3s; box-shadow:0 3px 8px rgba(0,0,0,.3); }
+  .packet.open .seal { opacity:0; }
+  .packet .label { position:absolute; bottom:8%; left:0; right:0; color:var(--gold); font-weight:800; font-size:clamp(18px,5vw,24px); letter-spacing:2px; }
+  .packet .card { position:absolute; left:8%; right:8%; top:30%; bottom:6%; background:var(--cream); border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; transform:translateY(60%); transition:transform .9s .3s ease; z-index:2; padding:10px; }
+  .packet.open .card { transform:translateY(0); z-index:5; }
+  .packet.open .label { display:none; }
+  .amount { font-size:clamp(46px,14vw,74px); font-weight:900; color:var(--red); line-height:1; }
+  @keyframes wiggle { 0%,100%{transform:rotate(-2deg)} 50%{transform:rotate(2deg)} }
+  canvas#confetti { position:fixed; inset:0; pointer-events:none; z-index:50; }
+  .small { font-size:14px; opacity:.75; }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<canvas id="confetti"></canvas>
+
+<!-- 0: intro -->
+<section class="screen active" id="s0">
+  <div class="big-emoji">💌</div>
+  <h1>Hi Kayla 👋</h1>
+  <p>You have been personally selected by Mitch for a <b>very important mission</b>.</p>
+  <p>It involves games, questionable humour, and a possible reward. Would you like to continue?</p>
+  <div id="yesNoWrap" style="position:relative;display:flex;align-items:center;justify-content:center;min-height:130px;width:100%">
+    <button class="btn" id="yesBtn">Yes 💕</button>
+    <button class="btn alt" id="noBtn">No</button>
+  </div>
+  <p class="small" id="noHint"></p>
+</section>
+
+<!-- 1: quiz -->
+<section class="screen" id="s1">
+  <h2 id="qText"></h2>
+  <div class="opts" id="qOpts"></div>
+  <div class="reply" id="qReply"></div>
+  <button class="btn" id="qNext" style="display:none">Next →</button>
+</section>
+
+<!-- 2: hearts -->
+<section class="screen" id="s2">
+  <h2>Game 2: Catch the hearts 💗</h2>
+  <p>Tap <b>10 hearts</b> to prove your love. Avoid the frogs 🐸 (Mitch's bank account is already crying).</p>
+  <div class="small" id="heartScore">0 / 10</div>
+  <div id="heartArea"></div>
+  <p class="reply" id="heartMsg"></p>
+</section>
+
+<!-- 3: slider -->
+<section class="screen" id="s3">
+  <h2>Game 3: How much do you love Mitch?</h2>
+  <div id="loveNum">0%</div>
+  <input type="range" id="love" min="0" max="100" value="0">
+  <p class="reply" id="loveMsg">Drag it all the way to the right.</p>
+  <button class="btn" id="loveNext" style="display:none">That's enough, I get it →</button>
+</section>
+
+<!-- 4: gate -->
+<section class="screen" id="s4">
+  <div class="big-emoji">🕵️</div>
+  <h2>Final security check</h2>
+  <p>Please confirm you are really Kayla and not some random person trying to steal a prize.</p>
+  <p class="reply" id="gateMsg">Tap the button 5 times to prove you're human (and cute).</p>
+  <button class="btn" id="gateBtn">Verify me (0/5)</button>
+</section>
+
+<!-- 5: packet -->
+<section class="screen" id="s5">
+  <p id="packetTop" style="font-weight:800;font-size:22px;margin-top:0">🧧 You made it, Kayla! Tap to open 🧧</p>
+  <div class="packet" id="packet">
+    <div class="flap"></div>
+    <div class="seal">福</div>
+    <div class="card">
+      <div style="font-size:18px">For my favourite person</div>
+      <div class="amount" id="amt">£0</div>
+      <div style="font-size:16px;margin-top:6px">Spend it on something nice 🥟🧋</div>
+      <div style="font-size:14px;margin-top:10px;font-weight:700">Love, Mitch ❤️</div>
+    </div>
+    <div class="label">红包 · RED PACKET</div>
+  </div>
+  <p class="small" id="packetNote" style="display:none;margin-top:14px">
+    (Mitch's UK bank can't do WeChat red packets, so he's sending the money to you separately. Go and check he actually does it 😂)
+  </p>
+  <button class="btn alt" id="replay" style="display:none">Play again 🔁</button>
+</section>
+
+<script>
+/* ============ EDIT ME ============ */
+const CONFIG = {
+  amount: 50,
+  quiz: [
+    { q: "Who is the most handsome man in the UK?",
+      opts: ["Mitch", "Mitch (but humble)", "Mitch, obviously", "Some other guy"],
+      replies: ["Correct. No notes.", "Correct, and humble. Rare combo.", "Wow, you know your stuff.", "Wrong. Security has been alerted."] },
+    { q: "What is Mitch's best quality?",
+      opts: ["His jokes", "His cooking", "His dashing good looks", "Being willing to fly 8,000 km for you"],
+      replies: ["Both funny and a bit scary. Fair.", "He's learning. Slowly.", "Yes, you can see it through the screen.", "Aww. Okay that one got me too."] },
+    { q: "Where will Mitch be at the next chance he gets?",
+      opts: ["At the airport, coming to see Kayla", "At the airport, coming to see Kayla", "At the airport, coming to see Kayla", "At the airport, coming to see Kayla (with snacks)"],
+      replies: ["Correct 💕", "Correct 💕", "Correct 💕", "Extra correct 💕"] }
+  ],
+  noLabels: ["No","Are you sure?","Really?","Think again","Don't do this to Mitch","He'll cry","Wrong button","Nope","Try the big one"],
+  noHints: ["","Hmm, the No button looks nervous...","It's running away. Weird.","You can't catch it. Believe me, Mitch tried.","The Yes button is looking bigger...","Just press Yes, babe 😘","Resistance is futile 🫡","","The Yes button now has gravity."]
+};
+/* ================================= */
+
+const $ = id => document.getElementById(id);
+const screens = ["s0","s1","s2","s3","s4","s5"];
+const prog = $("progress");
+prog.innerHTML = screens.map(()=>"<i></i>").join("");
+function go(n){
+  screens.forEach((id,i)=>$(id).classList.toggle("active",i===n));
+  [...prog.children].forEach((d,i)=>d.classList.toggle("on",i<=n));
+  if(n===1) startQuiz();
+  if(n===2) startHearts();
+  if(n===3) startLove();
+}
+go(0);
+
+/* ---- Yes / No ---- */
+let noTries = 0;
+const yes = $("yesBtn"), no = $("noBtn");
+yes.onclick = () => { yes.style.cssText=""; no.style.display="none"; go(1); };
+function dodge(e){
+  if(e){ e.preventDefault(); e.stopPropagation(); }
+  noTries++;
+  no.textContent = CONFIG.noLabels[Math.min(noTries, CONFIG.noLabels.length-1)];
+  $("noHint").textContent = CONFIG.noHints[Math.min(noTries, CONFIG.noHints.length-1)];
+  // No button teleports around the screen
+  no.style.position = "fixed";
+  const w = no.offsetWidth, h = no.offsetHeight;
+  no.style.left = Math.random()*(innerWidth - w - 10) + 5 + "px";
+  no.style.top  = Math.random()*(innerHeight - h - 10) + 5 + "px";
+  // Yes grows every time
+  const s = Math.min(noTries, 8);
+  yes.style.fontSize = 18 + s*10 + "px";
+  yes.style.padding = (14 + s*8) + "px " + (28 + s*14) + "px";
+  if(noTries >= 8){
+    yes.style.position="fixed"; yes.style.inset="0"; yes.style.borderRadius="0"; yes.style.margin="0"; yes.style.fontSize="15vw";
+    no.style.zIndex = 5; // ends up hiding behind the giant Yes
+  }
+}
+["pointerenter","pointerdown","touchstart","click","mouseover"].forEach(ev=>no.addEventListener(ev,dodge,{passive:false}));
+
+/* ---- Quiz ---- */
+let qi = 0;
+function startQuiz(){ qi = 0; showQ(); }
+function showQ(){
+  const q = CONFIG.quiz[qi];
+  $("qText").textContent = `Game 1 · Q${qi+1}/${CONFIG.quiz.length}: ${q.q}`;
+  $("qReply").textContent = ""; $("qNext").style.display="none";
+  $("qOpts").innerHTML = "";
+  q.opts.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.className="btn alt"; b.textContent=o;
+    b.onclick = ()=>{
+      $("qReply").textContent = q.replies[i];
+      [...$("qOpts").children].forEach(x=>x.disabled=true);
+      $("qNext").style.display="inline-block";
+      $("qNext").textContent = qi===CONFIG.quiz.length-1 ? "On to Game 2 →" : "Next →";
+    };
+    $("qOpts").appendChild(b);
+  });
+}
+$("qNext").onclick = ()=>{ qi++; qi<CONFIG.quiz.length ? showQ() : go(2); };
+
+/* ---- Hearts ---- */
+let hearts = 0, heartTimer = null;
+function startHearts(){
+  hearts = 0; $("heartScore").textContent="0 / 10"; $("heartMsg").textContent=""; $("heartArea").innerHTML="";
+  clearInterval(heartTimer);
+  heartTimer = setInterval(spawn, 550);
+}
+const frogMsgs = ["That's a frog. Mitch is better looking.","Frog! -1 heart. Rude.","Ribbit. Wrong one."];
+function spawn(){
+  const area = $("heartArea");
+  const el = document.createElement("div");
+  const frog = Math.random() < .22;
+  el.className = "floater";
+  el.textContent = frog ? "🐸" : ["💗","💖","💘","❤️"][Math.floor(Math.random()*4)];
+  el.style.left = Math.random()*(area.clientWidth-50) + "px";
+  el.style.animationDuration = (3 + Math.random()*2) + "s";
+  const hit = ev => {
+    ev.preventDefault();
+    if(frog){ hearts = Math.max(0,hearts-1); $("heartMsg").textContent = frogMsgs[Math.floor(Math.random()*frogMsgs.length)]; }
+    else { hearts++; $("heartMsg").textContent = ""; }
+    $("heartScore").textContent = hearts+" / 10";
+    el.remove();
+    if(hearts>=10){
+      clearInterval(heartTimer);
+      $("heartMsg").textContent = "Perfect, you're a natural at catching hearts 😘";
+      setTimeout(()=>go(3),1400);
+    }
+  };
+  el.addEventListener("pointerdown",hit);
+  el.addEventListener("animationend",()=>el.remove());
+  area.appendChild(el);
+}
+
+/* ---- Love slider ---- */
+let loveMax, loveLvl;
+const loveLines = [
+  "Drag it all the way to the right.",
+  "Hold on, 100% isn't enough. Limit removed.",
+  "Still not enough? Okay, bigger limit...",
+  "The slider is struggling.",
+  "Mitch is touched. The slider has given up."
+];
+function startLove(){
+  loveLvl = 0; loveMax = 100;
+  const s = $("love"); s.max = loveMax; s.value = 0;
+  $("loveNum").textContent="0%"; $("loveMsg").textContent=loveLines[0]; $("loveNext").style.display="none";
+}
+$("love").addEventListener("input",e=>{
+  const s = e.target, v = +s.value;
+  $("loveNum").textContent = v.toLocaleString()+"%";
+  if(v >= loveMax && loveLvl < 3){
+    loveLvl++; loveMax *= 100;
+    s.max = loveMax;
+    s.value = v;
+    $("loveMsg").textContent = loveLines[loveLvl];
+    if(loveLvl===3){
+      $("loveNum").textContent="∞%";
+      $("loveMsg").textContent = loveLines[4];
+      $("loveNext").style.display="inline-block";
+    }
+  }
+});
+$("loveNext").onclick = ()=>go(4);
+
+/* ---- Gate ---- */
+let gate = 0;
+const gateLines = ["Hmm, suspiciously cute...","Still looks like Kayla...","Almost there, detective is convinced...","One more. Stay calm.","Verified! Welcome, Kayla 👑"];
+$("gateBtn").onclick = ()=>{
+  if(gate>=5){ gate=0; resetPacket(); go(5); return; }
+  gate++;
+  $("gateMsg").textContent = gateLines[gate-1];
+  $("gateBtn").textContent = gate<5 ? `Verify me (${gate}/5)` : "Open my surprise 🎁";
+};
+
+/* ---- Red packet ---- */
+const packet = $("packet");
+function resetPacket(){
+  packet.classList.remove("open");
+  $("amt").textContent="£0";
+  $("replay").style.display="none"; $("packetNote").style.display="none";
+  $("packetTop").style.visibility="visible";
+  $("gateBtn").textContent="Verify me (0/5)"; $("gateMsg").textContent="Tap the button 5 times to prove you're human (and cute).";
+}
+packet.onclick = ()=>{
+  if(packet.classList.contains("open")) return;
+  packet.classList.add("open");
+  $("packetTop").style.visibility="hidden";
+  let n = 0;
+  const t = setInterval(()=>{
+    n += Math.ceil(CONFIG.amount/25);
+    if(n >= CONFIG.amount){ n = CONFIG.amount; clearInterval(t); boom(); }
+    $("amt").textContent = "£"+n;
+  },45);
+  setTimeout(()=>{ $("packetNote").style.display="block"; $("replay").style.display="inline-block"; },2600);
+};
+$("replay").onclick = ()=>{ gate=0; noTries=0; yes.style.cssText=""; no.style.cssText=""; no.textContent="No"; $("noHint").textContent=""; go(0); resetPacket(); };
+
+/* ---- Confetti ---- */
+const cv = $("confetti"), cx = cv.getContext("2d");
+function size(){ cv.width=innerWidth; cv.height=innerHeight; } size(); addEventListener("resize",size);
+let bits = [];
+function boom(){
+  const cols = ["#ffd166","#d62828","#ff8fab","#fff","#06d6a0"];
+  for(let i=0;i<220;i++) bits.push({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:Math.random()*-16-2,s:5+Math.random()*7,c:cols[i%cols.length],r:Math.random()*6,life:0});
+  if(bits.length===220) loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  bits.forEach(b=>{ b.x+=b.vx; b.y+=b.vy; b.vy+=.35; b.r+=.2; b.life++; cx.save(); cx.translate(b.x,b.y); cx.rotate(b.r); cx.fillStyle=b.c; cx.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6); cx.restore(); });
+  bits = bits.filter(b=>b.y<innerHeight+20 && b.life<260);
+  if(bits.length) requestAnimationFrame(loop); else cx.clearRect(0,0,cv.width,cv.height);
+}
+</script>
+</body>
+</html>
