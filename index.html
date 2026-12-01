@@ -26,8 +26,8 @@
   .opts button { margin:6px 0; }
   .reply { min-height:2.8em; font-weight:700; color:var(--dark); }
   /* hearts game */
-  #heartArea { position:relative; width:100%; max-width:520px; height:52vh; border-radius:20px; background:rgba(255,255,255,.45); overflow:hidden; touch-action:manipulation; }
-  .floater { position:absolute; bottom:-60px; font-size:46px; user-select:none; cursor:pointer; animation:rise linear forwards; }
+  #heartArea { position:relative; width:100%; max-width:520px; height:56vh; border-radius:20px; background:rgba(255,255,255,.45); overflow:hidden; touch-action:manipulation; }
+  .floater { position:absolute; bottom:-90px; font-size:64px; padding:14px; line-height:1; user-select:none; -webkit-user-select:none; cursor:pointer; touch-action:manipulation; animation:rise linear forwards; }
   @keyframes rise { to { transform:translateY(-70vh) rotate(20deg); } }
   /* slider */
   input[type=range] { width:min(90%,420px); height:40px; accent-color:var(--red); }
@@ -61,7 +61,7 @@
   <div class="big-emoji">💌</div>
   <h1>Hi Kayla 👋</h1>
   <p>You have been personally selected by Mitch for a <b>very important mission</b>.</p>
-  <p>It involves games, questionable humour, and a possible reward. Would you like to continue?</p>
+  <p>It involves games, lots of love, and a possible reward. Would you like to continue?</p>
   <div id="yesNoWrap" style="position:relative;display:flex;align-items:center;justify-content:center;min-height:130px;width:100%">
     <button class="btn" id="yesBtn">Yes 💕</button>
     <button class="btn alt" id="noBtn">No</button>
@@ -132,9 +132,9 @@ const CONFIG = {
     { q: "Who is the most handsome man in the UK?",
       opts: ["Mitch", "Mitch (but humble)", "Mitch, obviously", "Some other guy"],
       replies: ["Correct. No notes.", "Correct, and humble. Rare combo.", "Wow, you know your stuff.", "Wrong. Security has been alerted."] },
-    { q: "What is Mitch's best quality?",
-      opts: ["His jokes", "His cooking", "His dashing good looks", "Being willing to fly 8,000 km for you"],
-      replies: ["Both funny and a bit scary. Fair.", "He's learning. Slowly.", "Yes, you can see it through the screen.", "Aww. Okay that one got me too."] },
+    { q: "Who is the love of Mitch's life?",
+      opts: ["Kayla", "Kayla (obviously)", "Kayla, and nobody else, ever", "Kayla (with extra hearts)"],
+      replies: ["Correct. He talks about you constantly.", "Correct. He'd say it twice if you asked.", "Correct. Mitch has signed this in writing.", "Correct. Mitch is very sure about this 💕"] },
     { q: "Where will Mitch be at the next chance he gets?",
       opts: ["At the airport, coming to see Kayla", "At the airport, coming to see Kayla", "At the airport, coming to see Kayla", "At the airport, coming to see Kayla (with snacks)"],
       replies: ["Correct 💕", "Correct 💕", "Correct 💕", "Extra correct 💕"] }
@@ -209,17 +209,17 @@ let hearts = 0, heartTimer = null;
 function startHearts(){
   hearts = 0; $("heartScore").textContent="0 / 10"; $("heartMsg").textContent=""; $("heartArea").innerHTML="";
   clearInterval(heartTimer);
-  heartTimer = setInterval(spawn, 550);
+  heartTimer = setInterval(spawn, 450);
 }
 const frogMsgs = ["That's a frog. Mitch is better looking.","Frog! -1 heart. Rude.","Ribbit. Wrong one."];
 function spawn(){
   const area = $("heartArea");
   const el = document.createElement("div");
-  const frog = Math.random() < .22;
+  const frog = Math.random() < .12;
   el.className = "floater";
   el.textContent = frog ? "🐸" : ["💗","💖","💘","❤️"][Math.floor(Math.random()*4)];
-  el.style.left = Math.random()*(area.clientWidth-50) + "px";
-  el.style.animationDuration = (3 + Math.random()*2) + "s";
+  el.style.left = Math.random()*(area.clientWidth-100) + "px";
+  el.style.animationDuration = (6 + Math.random()*2) + "s";
   const hit = ev => {
     ev.preventDefault();
     if(frog){ hearts = Math.max(0,hearts-1); $("heartMsg").textContent = frogMsgs[Math.floor(Math.random()*frogMsgs.length)]; }
